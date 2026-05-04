@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="MailApp">
+  <Id>63c3f86a-1234-4567-89ab-cdef12345678</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Asadullah Khalid</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Gemini Email Rewriter" />
+  <Description DefaultValue="Rewrite emails in different tones using Gemini AI." />
+  <IconUrl DefaultValue="https://cdn-icons-png.flaticon.com/512/281/281759.png" />
+  <Hosts>
+    <Host Name="MailHost" />
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1" />
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://asad-opscore.github.io/email-tool/rewriter.html"/>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="And">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit" />
+  </Rule>
+</OfficeApp>
