@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Rewriter Tool</title>
+    <!-- Office JavaScript API - Required for Outlook -->
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen p-4">
+
+    <div class="max-w-full mx-auto bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <h1 class="text-xl font-bold text-gray-800 mb-4">Gemini Rewriter</h1>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Email Draft</label>
+                <textarea id="emailInput" rows="5" class="w-full p-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Paste or type your email here..."></textarea>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Select Tone</label>
+                    <select id="toneSelect" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm outline-none">
+                        <option value="Professional">Professional</option>
+                        <option value="Friendly">Friendly</option>
+                        <option value="Concise">Concise</option>
+                        <option value="Formal">Formal</option>
+                        <option value="Polite">Polite</option>
+                        <option value="Persuasive">Persuasive</option>
+                    </select>
+                </div>
+                <button id="rewriteBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition disabled:opacity-50 text-sm">
+                    Rewrite Email
+                </button>
+            </div>
+        </div>
+
+        <hr class="my-6 border-gray-100">
+
+        <div class="space-y-2">
+            <div class="flex justify-between items-center">
+                <label class="block text-xs font-semibold text-gray-500 uppercase">Rewritten Result</label>
+                <button id="copyBtn" class="text-blue-600 hover:text-blue-800 text-xs font-bold hidden">Copy</button>
+            </div>
+            <div id="outputContainer" class="w-full min-h-[100px] p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-800 whitespace-pre-wrap">
+                <span class="text-gray-400 italic">Result will appear here...</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "@google/generative-ai";
+
+        // --- CONFIGURATION ---
+        const API_KEY = AIzaSyBBlM9lPRGqNwKCkKVwH0uOLiAq-hxo7h8; 
+        const genAI = new GoogleGenerativeAI(API_KEY);
+        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+        const rewriteBtn = document.getElementById('rewriteBtn');
+        const emailInput = document.getElementById('emailInput');
+        const toneSelect = document.getElementById('toneSelect');
+        const outputContainer = document.getElementById('outputContainer');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // Initialize Office Add-in
+        Office.onReady((info) => {
+            if (info.host === Office.HostType.Outlook) {
+                console.log("Outlook is ready.");
+            }
+        });
+
+        rewriteBtn.addEventListener('click', async () => {
+            const originalEmail = emailInput.value.trim();
+            const selectedTone = toneSelect.value;
+
+            if (!originalEmail) return;
+
+            rewriteBtn.disabled = true;
+            rewriteBtn.innerText = 'Rewriting...';
+            outputContainer.innerText = 'Consulting Gemini...';
+            copyBtn.classList.add('hidden');
+
+            try {
+                const prompt = `Rewrite this email in a ${selectedTone} tone. Only provide the rewritten text:\n\n${originalEmail}`;
+                const result = await model.generateContent(prompt);
+                const text = result.response.text();
+
+                outputContainer.innerText = text;
+                copyBtn.classList.remove('hidden');
+            } catch (error) {
+                outputContainer.innerText = "Error: Check your API key.";
+            } finally {
+                rewriteBtn.disabled = false;
+                rewriteBtn.innerText = 'Rewrite Email';
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(outputContainer.innerText);
+            copyBtn.innerText = 'Copied!';
+            setTimeout(() => copyBtn.innerText = 'Copy', 2000);
+        });
+    </script>
+</body>
+</html>
